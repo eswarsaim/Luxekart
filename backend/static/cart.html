@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Cart - LuxeKart</title>
+    <meta name="description" content="View and manage items in your LuxeKart shopping cart.">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+    <style>
+        /* ===== Cart Page Specific Styles ===== */
+        .cart-page-header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            padding: 2.5rem 5%;
+            border-bottom: 1px solid #334155;
+        }
+
+        .cart-page-header h1 {
+            color: #f8fafc;
+            font-size: 2.2rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .cart-page-header h1 ion-icon {
+            color: #38bdf8;
+        }
+
+        .cart-page-header .cart-subtitle {
+            color: #94a3b8;
+            font-size: 1rem;
+            margin-top: 6px;
+        }
+
+        .cart-layout {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 2rem;
+            padding: 2rem 5%;
+            min-height: 50vh;
+            align-items: start;
+        }
+
+        /* Cart Items List */
+        .cart-items {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .cart-item {
+            display: flex;
+            gap: 1.5rem;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            position: relative;
+            transition: box-shadow 0.3s, transform 0.2s;
+            animation: fadeSlideUp 0.4s ease forwards;
+            opacity: 0;
+        }
+
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .cart-item:hover {
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .cart-item-image {
+            width: 150px;
+            height: 150px;
+            object-fit: contain;
+            background: #f7f7f7;
+            border-radius: 10px;
+            padding: 10px;
+            flex-shrink: 0;
+        }
+
+        .cart-item-details {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .cart-item-title {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+            line-height: 1.4;
+        }
+
+        .cart-item-brand {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .cart-item-price {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #0F1111;
+        }
+
+        .cart-item-delivery {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .cart-item-delivery span {
+            color: #0f766e;
+            font-weight: 600;
+        }
+
+        /* Quantity Controls */
+        .qty-controls {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            margin-top: 10px;
+        }
+
+        .qty-btn {
+            width: 36px;
+            height: 36px;
+            border: 1px solid var(--border);
+            background: #f8fafc;
+            cursor: pointer;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .qty-btn:first-child {
+            border-radius: 8px 0 0 8px;
+        }
+
+        .qty-btn:last-child {
+            border-radius: 0 8px 8px 0;
+        }
+
+        .qty-btn:hover {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .qty-value {
+            width: 48px;
+            height: 36px;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            border-left: none;
+            border-right: none;
+            text-align: center;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            background: white;
+        }
+
+        /* Remove Button */
+        .remove-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 1.3rem;
+            padding: 6px;
+            border-radius: 50%;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .remove-btn:hover {
+            color: #ef4444;
+            background: rgba(239, 68, 68, 0.08);
+        }
+
+        /* Order Summary Card */
+        .order-summary {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            position: sticky;
+            top: 100px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+        }
+
+        .order-summary h2 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            font-size: 1rem;
+            color: var(--text-secondary);
+        }
+
+        .summary-row.total {
+            border-top: 2px solid var(--border);
+            margin-top: 10px;
+            padding-top: 16px;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .summary-row .savings {
+            color: #0f766e;
+            font-weight: 600;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            padding: 16px;
+            margin-top: 1.5rem;
+            background: linear-gradient(135deg, #0f766e 0%, #0e7490 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            letter-spacing: 0.3px;
+        }
+
+        .checkout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(15, 118, 110, 0.35);
+        }
+
+        .continue-shopping {
+            display: block;
+            text-align: center;
+            margin-top: 1rem;
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: color 0.2s;
+        }
+
+        .continue-shopping:hover {
+            color: #0e7490;
+        }
+
+        .secure-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 1rem;
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+        }
+
+        .secure-badge ion-icon {
+            color: #0f766e;
+        }
+
+        /* Empty Cart */
+        .empty-cart {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 5rem 2rem;
+        }
+
+        .empty-cart ion-icon {
+            font-size: 5rem;
+            color: #cbd5e1;
+            margin-bottom: 1.5rem;
+        }
+
+        .empty-cart h2 {
+            font-size: 1.8rem;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-cart p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+        }
+
+        .empty-cart .cta-btn {
+            display: inline-block;
+            text-decoration: none;
+        }
+
+        /* Cart loading skeleton */
+        .cart-skeleton {
+            height: 150px;
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: 12px;
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: 200% 0;
+            }
+
+            100% {
+                background-position: -200% 0;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .cart-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .order-summary {
+                position: static;
+            }
+
+            .cart-item-image {
+                width: 100px;
+                height: 100px;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .cart-item {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+
+            .cart-item-image {
+                width: 100%;
+                height: 180px;
+            }
+
+            .qty-controls {
+                justify-content: center;
+            }
+
+            .remove-btn {
+                position: static;
+                margin-top: 8px;
+            }
+        }
+
+        /* Footer match */
+        .cart-footer {
+            background-color: #0f172a;
+            color: #cbd5e1;
+            padding: 2rem;
+            margin-top: 4rem;
+            border-top: 1px solid #1e293b;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="logo" style="text-decoration:none; display:flex; align-items:center; gap:8px;">
+            <img src="logo.svg" alt="LuxeKart" style="width:36px; height:36px;">
+            <span>LuxeKart</span>
+        </a>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="index.html#product-container">Products</a>
+            <a href="index.html#deals">Deals</a>
+        </div>
+        <div class="nav-actions">
+            <a href="recommendations.html" class="icon-btn" title="For You">
+                <ion-icon name="sparkles"></ion-icon>
+            </a>
+            <div class="search-bar">
+                <input type="text" placeholder="Search LuxeKart...">
+            </div>
+            <a href="cart.html" style="text-decoration:none;"><button class="cart-btn"
+                    style="border-color: var(--accent); color: var(--accent); font-weight:600;">Cart (0)</button></a>
+            <div class="profile-icon icon-btn" onclick="alert('Profile settings coming soon!')" title="My Account">
+                <ion-icon name="person-circle-outline"></ion-icon>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="cart-page-header">
+        <h1><ion-icon name="cart"></ion-icon> Your Shopping Cart</h1>
+        <div class="cart-subtitle" id="cart-count-subtitle">Loading your cart...</div>
+    </div>
+
+    <!-- Cart Content -->
+    <div class="cart-layout" id="cart-layout">
+        <!-- Cart items and summary will be injected here -->
+        <div class="cart-items" id="cart-items-container">
+            <div class="cart-skeleton"></div>
+            <div class="cart-skeleton"></div>
+        </div>
+        <div class="order-summary" id="order-summary" style="display:none;">
+            <h2><ion-icon name="receipt-outline"></ion-icon> Order Summary</h2>
+            <div id="summary-rows"></div>
+            <button class="checkout-btn" onclick="alert('Checkout coming soon! This is a demo.')">
+                <ion-icon name="lock-closed-outline" style="margin-right:6px; vertical-align:middle;"></ion-icon>
+                Proceed to Checkout
+            </button>
+            <a href="index.html" class="continue-shopping">← Continue Shopping</a>
+            <div class="secure-badge">
+                <ion-icon name="shield-checkmark-outline"></ion-icon>
+                Secure checkout powered by LuxeKart
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="cart-footer">
+        <p style="font-size: 1.1rem; color: #f8fafc; font-weight: 500;">Developed by M.Eswar Sai & R.Ganga Sai</p>
+        <p style="font-size: 0.9rem; color: #64748b; margin-top: 5px;">&copy; 2026 LuxeKart AI. All rights reserved.</p>
+    </footer>
+
+    <script src="app.js"></script>
+    <script>
+        const API = "";
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            await renderCart();
+        });
+
+        async function renderCart() {
+            const cart = getCart();
+            const container = document.getElementById("cart-items-container");
+            const summary = document.getElementById("order-summary");
+            const subtitle = document.getElementById("cart-count-subtitle");
+
+            if (cart.length === 0) {
+                container.innerHTML = "";
+                summary.style.display = "none";
+                document.getElementById("cart-layout").innerHTML = `
+                    <div class="empty-cart">
+                        <ion-icon name="cart-outline"></ion-icon>
+                        <h2>Your cart is empty</h2>
+                        <p>Looks like you haven't added anything to your cart yet. Discover amazing products!</p>
+                        <a href="index.html" class="cta-btn">Start Shopping</a>
+                    </div>
+                `;
+                subtitle.textContent = "0 items in your cart";
+                return;
+            }
+
+            // Fetch product details for each cart item
+            let products = [];
+            try {
+                const productIds = cart.map(item => item.product_id);
+                // Fetch all products and filter (since we don't have a batch endpoint)
+                const allProds = [];
+                for (const item of cart) {
+                    try {
+                        const res = await fetch(`${API}/products/${item.product_id}`);
+                        if (res.ok) {
+                            const prod = await res.json();
+                            allProds.push({ ...prod, qty: item.qty });
+                        }
+                    } catch (e) { console.error(e); }
+                }
+                products = allProds;
+            } catch (e) {
+                console.error("Error fetching cart products:", e);
+            }
+
+            if (products.length === 0) {
+                container.innerHTML = `<div class="empty-cart">
+                    <ion-icon name="alert-circle-outline"></ion-icon>
+                    <h2>Could not load cart items</h2>
+                    <p>Something went wrong. Please try again later.</p>
+                    <a href="index.html" class="cta-btn">Back to Home</a>
+                </div>`;
+                subtitle.textContent = "";
+                summary.style.display = "none";
+                return;
+            }
+
+            const totalItems = products.reduce((s, p) => s + p.qty, 0);
+            subtitle.textContent = `${totalItems} item${totalItems !== 1 ? 's' : ''} in your cart`;
+
+            // Render cart items
+            container.innerHTML = "";
+            products.forEach((product, index) => {
+                const item = document.createElement("div");
+                item.className = "cart-item";
+                item.style.animationDelay = `${index * 0.08}s`;
+                item.innerHTML = `
+                    <img src="${product.image}" alt="${product.title}" class="cart-item-image">
+                    <div class="cart-item-details">
+                        <div>
+                            <div class="cart-item-brand">${product.brand || ''}</div>
+                            <div class="cart-item-title">${product.title}</div>
+                            <div class="cart-item-price">${formatPrice(product.price_inr)}</div>
+                            <div class="cart-item-delivery">FREE Delivery by <span>LuxeKart</span></div>
+                        </div>
+                        <div class="qty-controls">
+                            <button class="qty-btn" onclick="changeQty(${product.product_id}, -1)">−</button>
+                            <input class="qty-value" type="text" value="${product.qty}" readonly>
+                            <button class="qty-btn" onclick="changeQty(${product.product_id}, 1)">+</button>
+                        </div>
+                    </div>
+                    <button class="remove-btn" onclick="removeItem(${product.product_id})" title="Remove item">
+                        <ion-icon name="trash-outline"></ion-icon>
+                    </button>
+                `;
+                container.appendChild(item);
+            });
+
+            // Render summary
+            const subtotal = products.reduce((s, p) => s + p.price_inr * p.qty, 0);
+            const delivery = 0; // Free delivery
+            const discount = Math.floor(subtotal * 0.05); // Mock 5% savings
+            const total = subtotal - discount + delivery;
+
+            document.getElementById("summary-rows").innerHTML = `
+                <div class="summary-row">
+                    <span>Subtotal (${totalItems} items)</span>
+                    <span>${formatPrice(subtotal)}</span>
+                </div>
+                <div class="summary-row">
+                    <span>Delivery</span>
+                    <span style="color:#0f766e; font-weight:600;">FREE</span>
+                </div>
+                <div class="summary-row">
+                    <span>LuxeKart Savings</span>
+                    <span class="savings">−${formatPrice(discount)}</span>
+                </div>
+                <div class="summary-row total">
+                    <span>Total</span>
+                    <span>${formatPrice(total)}</span>
+                </div>
+            `;
+            summary.style.display = "block";
+        }
+
+        function changeQty(pid, delta) {
+            const cart = getCart();
+            const item = cart.find(i => i.product_id === pid);
+            if (item) {
+                item.qty += delta;
+                if (item.qty <= 0) {
+                    removeItem(pid);
+                    return;
+                }
+                saveCart(cart);
+                updateCartBadge();
+                renderCart();
+            }
+        }
+
+        function removeItem(pid) {
+            let cart = getCart();
+            cart = cart.filter(i => i.product_id !== pid);
+            saveCart(cart);
+            updateCartBadge();
+            renderCart();
+        }
+    </script>
+</body>
+
+</html>

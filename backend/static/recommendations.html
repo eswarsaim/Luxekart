@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Recommendations - LuxeKart</title>
+    <meta name="description" content="AI-curated product recommendations based on your browsing history and interests.">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+    <style>
+        /* ===== Recommendation Page Styles ===== */
+        .rec-subnav {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: #94a3b8;
+            padding: 0;
+            display: flex;
+            gap: 0;
+            font-size: 0.95rem;
+            overflow-x: auto;
+            white-space: nowrap;
+            border-bottom: 2px solid #334155;
+        }
+
+        .rec-subnav-item {
+            padding: 1rem 2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+            font-weight: 500;
+            position: relative;
+            user-select: none;
+        }
+
+        .rec-subnav-item:hover {
+            color: #f1f5f9;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .rec-subnav-item.active {
+            color: #38bdf8;
+            border-bottom-color: #38bdf8;
+            font-weight: 700;
+            background: rgba(56, 189, 248, 0.05);
+        }
+
+        .rec-subnav-item ion-icon {
+            vertical-align: middle;
+            margin-right: 5px;
+            font-size: 1.1rem;
+        }
+
+        .rec-hero {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+            padding: 2.5rem 5%;
+            text-align: left;
+            border-bottom: 1px solid #334155;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .rec-hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.08) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .rec-hero h1 {
+            color: #f8fafc;
+            font-size: 2.2rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .rec-hero h1 ion-icon {
+            color: #38bdf8;
+        }
+
+        .rec-hero p {
+            color: #94a3b8;
+            margin-top: 6px;
+            font-size: 1.05rem;
+        }
+
+        /* Rec Section */
+        .rec-section {
+            padding: 2.5rem 5%;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .rec-section-header {
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .rec-section-header h2 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .rec-section-header h2 ion-icon {
+            font-size: 1.4rem;
+        }
+
+        .rec-section-header .subtitle {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-top: 4px;
+        }
+
+        .rec-section-divider {
+            height: 1px;
+            background: linear-gradient(to right, var(--border), transparent);
+            margin: 0 5%;
+        }
+
+        /* Loading skeleton for rec sections */
+        .rec-loading {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .rec-skeleton-card {
+            width: 250px;
+            height: 320px;
+            background: linear-gradient(90deg, #f0f0f0 25%, #e8e8e8 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: 10px;
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: 200% 0;
+            }
+
+            100% {
+                background-position: -200% 0;
+            }
+        }
+
+        /* Footer */
+        .rec-footer {
+            background-color: #0f172a;
+            color: #cbd5e1;
+            padding: 2rem;
+            margin-top: 3rem;
+            border-top: 1px solid #1e293b;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="logo" style="text-decoration:none; display:flex; align-items:center; gap:8px;">
+            <img src="logo.svg" alt="LuxeKart" style="width:36px; height:36px;">
+            <span>LuxeKart</span>
+        </a>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="index.html#product-container">Products</a>
+            <a href="index.html#deals">Deals</a>
+        </div>
+        <div class="nav-actions">
+            <a href="recommendations.html" class="icon-btn active" title="For You">
+                <ion-icon name="sparkles"></ion-icon>
+            </a>
+            <div class="search-bar">
+                <input type="text" placeholder="Search LuxeKart...">
+            </div>
+            <a href="cart.html" style="text-decoration:none;"><button class="cart-btn">Cart (0)</button></a>
+            <div class="profile-icon icon-btn" onclick="alert('Profile settings coming soon!')" title="My Account">
+                <ion-icon name="person-circle-outline"></ion-icon>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Clickable Sub-Navbar -->
+    <div class="rec-subnav" id="rec-subnav">
+        <div class="rec-subnav-item active" data-target="section-all" onclick="scrollToSection('section-all', this)">
+            <ion-icon name="sparkles"></ion-icon> Your Recommendations
+        </div>
+        <div class="rec-subnav-item" data-target="section-history" onclick="scrollToSection('section-history', this)">
+            <ion-icon name="time-outline"></ion-icon> Based on History
+        </div>
+        <div class="rec-subnav-item" data-target="section-top-picks"
+            onclick="scrollToSection('section-top-picks', this)">
+            <ion-icon name="star-outline"></ion-icon> Top Picks
+        </div>
+        <div class="rec-subnav-item" data-target="section-new-arrivals"
+            onclick="scrollToSection('section-new-arrivals', this)">
+            <ion-icon name="flash-outline"></ion-icon> New Arrivals
+        </div>
+    </div>
+
+    <!-- Hero -->
+    <div class="rec-hero">
+        <h1><ion-icon name="sparkles"></ion-icon> Curated For You</h1>
+        <p>Products selected based on your unique taste, browsing activity, and trending data.</p>
+    </div>
+
+    <main>
+        <!-- Section 1: Your Recommendations (AI-based) -->
+        <section class="rec-section" id="section-all">
+            <div class="rec-section-header">
+                <div>
+                    <h2><ion-icon name="sparkles" style="color:#38bdf8;"></ion-icon> Your Recommendations</h2>
+                    <div class="subtitle">Personalized picks based on your browsing and search activity</div>
+                </div>
+            </div>
+            <div id="loading-recs" class="loading">Analyzing your taste...</div>
+            <div class="product-grid" id="rec-grid">
+                <!-- AI recommendations loaded here -->
+            </div>
+            <div id="no-recs" class="hidden"
+                style="text-align: center; margin-top: 2rem; color: var(--text-secondary);">
+                <p>Browse more products so we can learn your taste!</p>
+                <a href="index.html" class="cta-btn" style="margin-top: 1rem; display: inline-block;">Browse
+                    Products</a>
+            </div>
+        </section>
+
+        <div class="rec-section-divider"></div>
+
+        <!-- Section 2: Based on History (category products from viewed items) -->
+        <section class="rec-section" id="section-history">
+            <div class="rec-section-header">
+                <div>
+                    <h2><ion-icon name="time-outline" style="color:#f59e0b;"></ion-icon> Based on Your History</h2>
+                    <div class="subtitle">Products similar to what you've been viewing</div>
+                </div>
+            </div>
+            <div id="loading-history" class="loading">Loading history-based picks...</div>
+            <div class="product-grid" id="history-grid">
+                <!-- History-based products loaded here -->
+            </div>
+        </section>
+
+        <div class="rec-section-divider"></div>
+
+        <!-- Section 3: Top Picks (popular products) -->
+        <section class="rec-section" id="section-top-picks">
+            <div class="rec-section-header">
+                <div>
+                    <h2><ion-icon name="star" style="color:#ec4899;"></ion-icon> Top Picks</h2>
+                    <div class="subtitle">Most popular products across all categories</div>
+                </div>
+            </div>
+            <div id="loading-top" class="loading">Loading top picks...</div>
+            <div class="product-grid" id="top-picks-grid">
+                <!-- Top picks loaded here -->
+            </div>
+        </section>
+
+        <div class="rec-section-divider"></div>
+
+        <!-- Section 4: New Arrivals (latest products) -->
+        <section class="rec-section" id="section-new-arrivals">
+            <div class="rec-section-header">
+                <div>
+                    <h2><ion-icon name="flash" style="color:#6366f1;"></ion-icon> New Arrivals</h2>
+                    <div class="subtitle">Fresh products just added to our catalog</div>
+                </div>
+            </div>
+            <div id="loading-new" class="loading">Loading new arrivals...</div>
+            <div class="product-grid" id="new-arrivals-grid">
+                <!-- New arrivals loaded here -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Product Modal -->
+    <div id="product-modal" class="modal hidden">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <div class="modal-body">
+                <img id="modal-image" src="" alt="Product Image">
+                <div class="modal-info">
+                    <div id="modal-category" class="card-category"></div>
+                    <h2 id="modal-title"></h2>
+                    <div id="modal-price" class="card-price"></div>
+                    <p id="modal-description">Experience premium quality with this top-tier electronic device. Designed
+                        for performance and style.</p>
+                    <button id="modal-add-to-cart" class="cta-btn">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="rec-footer">
+        <p style="font-size: 1.1rem; color: #f8fafc; font-weight: 500;">Developed by M.Eswar Sai & R.Ganga Sai</p>
+        <p style="font-size: 0.9rem; color: #64748b; margin-top: 5px;">&copy; 2026 LuxeKart AI. All rights reserved.
+        </p>
+    </footer>
+
+    <script src="app.js"></script>
+    <script>
+        // ===== Sub-navbar scroll & active state =====
+        function scrollToSection(sectionId, clickedItem) {
+            const section = document.getElementById(sectionId);
+            if (section) {
+                section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+
+            // Update active state
+            document.querySelectorAll('.rec-subnav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            clickedItem.classList.add('active');
+        }
+
+        // Highlight subnav on scroll
+        window.addEventListener('scroll', () => {
+            const sections = ['section-all', 'section-history', 'section-top-picks', 'section-new-arrivals'];
+            let current = sections[0];
+
+            for (const id of sections) {
+                const el = document.getElementById(id);
+                if (el && el.getBoundingClientRect().top <= 200) {
+                    current = id;
+                }
+            }
+
+            document.querySelectorAll('.rec-subnav-item').forEach(item => {
+                item.classList.toggle('active', item.dataset.target === current);
+            });
+        });
+
+        // ===== Load all recommendation sections =====
+        document.addEventListener("DOMContentLoaded", () => {
+            loadAIRecommendations();
+            loadHistoryBased();
+            loadTopPicks();
+            loadNewArrivals();
+        });
+
+        // 1. AI Recommendations (from /recommend endpoint)
+        async function loadAIRecommendations() {
+            const container = document.getElementById("rec-grid");
+            const loading = document.getElementById("loading-recs");
+            const noRecs = document.getElementById("no-recs");
+
+            try {
+                const historyJSON = localStorage.getItem("viewed_products");
+                const history = historyJSON ? JSON.parse(historyJSON) : [];
+                const searchQuery = localStorage.getItem("last_search");
+
+                const requestBody = { history: history };
+                if (searchQuery && searchQuery.trim() !== "") {
+                    requestBody.search_query = searchQuery;
+                }
+
+                const res = await fetch(`${API_URL}/recommend/${userId}`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(requestBody)
+                });
+
+                const recs = await res.json();
+                loading.style.display = 'none';
+
+                if (recs && recs.length > 0) {
+                    recs.forEach((p, index) => {
+                        const card = createProductCard(p);
+                        card.style.opacity = '0';
+                        card.style.animation = `fadeSlideUp 0.4s ease ${index * 0.06}s forwards`;
+                        container.appendChild(card);
+                    });
+                } else {
+                    noRecs.classList.remove("hidden");
+                }
+            } catch (err) {
+                console.error("Error fetching AI recs:", err);
+                loading.innerText = "Failed to load recommendations.";
+            }
+        }
+
+        // 2. History Based — products from categories the user has viewed
+        async function loadHistoryBased() {
+            const container = document.getElementById("history-grid");
+            const loading = document.getElementById("loading-history");
+
+            try {
+                // Fetch products from categories related to user's viewed history
+                const historyJSON = localStorage.getItem("viewed_products");
+                const history = historyJSON ? JSON.parse(historyJSON) : [];
+
+                let query = "telephone"; // default category
+                if (history.length > 0) {
+                    // Fetch one product detail to get its category
+                    try {
+                        const detailRes = await fetch(`${API_URL}/products/${history[0]}`);
+                        if (detailRes.ok) {
+                            const prod = await detailRes.json();
+                            const cat = prod.category_code || "";
+                            // Use the top-level category
+                            query = cat.split('.')[0] || "electronics";
+                        }
+                    } catch (e) { }
+                }
+
+                const res = await fetch(`${API_URL}/products?limit=8&q=${encodeURIComponent(query)}&page=2`);
+                const data = await res.json();
+
+                loading.style.display = 'none';
+
+                if (data.products && data.products.length > 0) {
+                    data.products.forEach((p, index) => {
+                        const card = createProductCard(p);
+                        card.style.opacity = '0';
+                        card.style.animation = `fadeSlideUp 0.4s ease ${index * 0.06}s forwards`;
+                        container.appendChild(card);
+                    });
+                } else {
+                    container.innerHTML = '<div style="color:var(--text-secondary); padding:1rem;">Browse some products first to get history-based picks!</div>';
+                }
+            } catch (err) {
+                console.error("Error fetching history recs:", err);
+                loading.innerText = "Failed to load.";
+            }
+        }
+
+        // 3. Top Picks — popular products (mock: random high-variety page)
+        async function loadTopPicks() {
+            const container = document.getElementById("top-picks-grid");
+            const loading = document.getElementById("loading-top");
+
+            try {
+                // Fetch a mix of top categories
+                const categories = ['audio', 'notebook', 'tablet', 'camera'];
+                let allProducts = [];
+
+                for (const cat of categories) {
+                    const res = await fetch(`${API_URL}/products?limit=3&q=${encodeURIComponent(cat)}`);
+                    const data = await res.json();
+                    if (data.products) {
+                        allProducts = allProducts.concat(data.products);
+                    }
+                }
+
+                loading.style.display = 'none';
+
+                if (allProducts.length > 0) {
+                    allProducts.forEach((p, index) => {
+                        const card = createProductCard(p);
+                        card.style.opacity = '0';
+                        card.style.animation = `fadeSlideUp 0.4s ease ${index * 0.06}s forwards`;
+                        container.appendChild(card);
+                    });
+                } else {
+                    container.innerHTML = '<div style="color:var(--text-secondary); padding:1rem;">No top picks available right now.</div>';
+                }
+            } catch (err) {
+                console.error("Error fetching top picks:", err);
+                loading.innerText = "Failed to load top picks.";
+            }
+        }
+
+        // 4. New Arrivals — latest products (mock: later pages for variety)
+        async function loadNewArrivals() {
+            const container = document.getElementById("new-arrivals-grid");
+            const loading = document.getElementById("loading-new");
+
+            try {
+                // Fetch from a "newer" page to simulate new arrivals
+                const res = await fetch(`${API_URL}/products?limit=12&page=10`);
+                const data = await res.json();
+
+                loading.style.display = 'none';
+
+                if (data.products && data.products.length > 0) {
+                    data.products.forEach((p, index) => {
+                        const card = createProductCard(p);
+                        card.style.opacity = '0';
+                        card.style.animation = `fadeSlideUp 0.4s ease ${index * 0.06}s forwards`;
+                        container.appendChild(card);
+                    });
+                } else {
+                    container.innerHTML = '<div style="color:var(--text-secondary); padding:1rem;">No new arrivals at the moment.</div>';
+                }
+            } catch (err) {
+                console.error("Error fetching new arrivals:", err);
+                loading.innerText = "Failed to load new arrivals.";
+            }
+        }
+    </script>
+</body>
+
+</html>
